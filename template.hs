@@ -4,25 +4,23 @@ data SuffixTree = Leaf Int | Node [(String, SuffixTree)]
 ------------------------------------------------------
 
 isPrefix :: String -> String -> Bool
-isPrefix 
-  = undefined
+isPrefix "" _ = True
+isPrefix _ "" = False
+isPrefix (p:ps) (c:cs) = p == c && isPrefix ps cs
 
 removePrefix :: String -> String -> String
-removePrefix
---Pre: s is a prefix of s'
-  = undefined
+removePrefix "" word = word
+removePrefix (p:ps) (c:cs) = removePrefix ps cs
 
 suffixes :: [a] -> [[a]]
-suffixes
-  = undefined
+suffixes [] = []
+suffixes word@(c:cs) = word : suffixes cs
 
 isSubstring :: String -> String -> Bool
-isSubstring
-  = undefined
+isSubstring sub word = any (isPrefix sub) (suffixes word)
 
 findSubstrings :: String -> String -> [Int]
-findSubstrings
-  = undefined
+findSubstrings sub word = [index | (index, suffix) <- zip [0..] (suffixes word), isPrefix sub suffix]
 
 ------------------------------------------------------
 
