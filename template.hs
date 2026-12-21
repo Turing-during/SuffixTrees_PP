@@ -43,17 +43,19 @@ findSubstrings' :: String -> SuffixTree -> [Int]
 findSubstrings' "" (Leaf i) = [i]
 findSubstrings' _ (Leaf _) = []
 findSubstrings' string (Node []) = []
-findSubstrings' string (Node ((label, tree):ts))
-    | prefix == "" = findSubstrings' string (Node ts)
-    | otherwise = findSubstrings' residual tree ++ findSubstrings' string (Node ts) 
-        where
-            (prefix, residual, _) = partition string label
+findSubstrings' string (Node ((label, tree):ts)) = findSubstrings' residual tree ++ findSubstrings' string (Node ts) 
+    where
+        (prefix, residual, _) = partition string label
 
 ------------------------------------------------------
 
 insert :: (String, Int) -> SuffixTree -> SuffixTree
-insert 
-  = undefined
+insert (string, index) (Node ((label, tree) : ts))
+    | prefix == "" = insert (string, index) (Node ts)
+    | prefix == label = insert (residual, index) tree
+    | otherwise = Node ((prefix, Node [(residual, Leaf index), (residual', tree)]) : ts)
+    where
+        (prefix, residual, residual') = partition string label 
 
 -- This function is given
 buildTree :: String -> SuffixTree 
