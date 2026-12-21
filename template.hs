@@ -42,9 +42,12 @@ partition first@(x:xs) second@(y:ys) =
 findSubstrings' :: String -> SuffixTree -> [Int]
 findSubstrings' "" (Leaf i) = [i]
 findSubstrings' _ (Leaf _) = []
-findSubstrings' string (Node ((label, tree):ts)) = ???
-    where
-        ??? = partition string label
+findSubstrings' string (Node []) = []
+findSubstrings' string (Node ((label, tree):ts))
+    | prefix == "" = findSubstrings' string (Node ts)
+    | otherwise = findSubstrings' residual tree ++ findSubstrings' string (Node ts) 
+        where
+            (prefix, residual, _) = partition string label
 
 ------------------------------------------------------
 
