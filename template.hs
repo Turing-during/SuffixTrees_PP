@@ -25,12 +25,12 @@ findSubstrings sub word = [index | (index, suffix) <- zip [0..] (suffixes word),
 ------------------------------------------------------
 
 getIndices :: SuffixTree -> [Int]
-getIndices 
-  = undefined
+getIndices (Leaf index) = [index]
+getIndices (Node ((_, sufTree):xs)) = getIndices sufTree ++ getIndices (Node xs)
+getIndices _ = []
 
 partition :: Eq a => [a] -> [a] -> ([a], [a], [a])
 partition 
-  = undefined
 
 findSubstrings' :: String -> SuffixTree -> [Int]
 findSubstrings'
