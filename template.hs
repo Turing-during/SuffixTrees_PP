@@ -30,11 +30,21 @@ getIndices (Node ((_, sufTree):xs)) = getIndices sufTree ++ getIndices (Node xs)
 getIndices _ = []
 
 partition :: Eq a => [a] -> [a] -> ([a], [a], [a])
-partition 
+partition [] second = ([], [], second)
+partition first [] = ([], first, [])
+partition first@(x:xs) second@(y:ys) =
+    if x == y
+        then (x : prefix, first', second')
+        else ([], first, second)
+    where
+        (prefix, first', second') = partition xs ys
 
 findSubstrings' :: String -> SuffixTree -> [Int]
-findSubstrings'
-  = undefined
+findSubstrings' "" (Leaf i) = [i]
+findSubstrings' _ (Leaf _) = []
+findSubstrings' string (Node ((label, tree):ts)) = ???
+    where
+        ??? = partition string label
 
 ------------------------------------------------------
 
