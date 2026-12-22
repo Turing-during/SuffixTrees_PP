@@ -10,11 +10,15 @@ isPrefix (p:ps) (c:cs) = p == c && isPrefix ps cs
 
 removePrefix :: String -> String -> String
 removePrefix "" word = word
+{-
 removePrefix (p:ps) (c:cs) = removePrefix ps cs
+-}
+removePrefix (_:ps) (_:cs) = removePrefix ps cs
 
 suffixes :: [a] -> [[a]]
 suffixes [] = []
-suffixes word@(c:cs) = word : suffixes cs
+-- suffixes word@(c:cs) = word : suffixes cs
+suffixes word@(_:cs) = word : suffixes cs
 
 isSubstring :: String -> String -> Bool
 isSubstring sub word = any (isPrefix sub) (suffixes word)
@@ -26,8 +30,9 @@ findSubstrings sub word = [index | (index, suffix) <- zip [0..] (suffixes word),
 
 getIndices :: SuffixTree -> [Int]
 getIndices (Leaf index) = [index]
-getIndices (Node ((_, sufTree):xs)) = getIndices sufTree ++ getIndices (Node xs)
-getIndices _ = []
+-- getIndices (Node ((_, sufTree):xs)) = getIndices sufTree ++ getIndices (Node xs)
+-- getIndices _ = []
+getIndices (Node ts) = concatMap (getIndices . snd) ts
 
 partition :: Eq a => [a] -> [a] -> ([a], [a], [a])
 partition [] second = ([], [], second)
@@ -38,7 +43,7 @@ partition first@(x:xs) second@(y:ys) =
         else ([], first, second)
     where
         (prefix, first', second') = partition xs ys
-
+{-
 findSubstrings' :: String -> SuffixTree -> [Int]
 findSubstrings' "" (Leaf i) = [i]
 findSubstrings' _ (Leaf _) = []
@@ -48,17 +53,42 @@ findSubstrings' string (Node ((label, tree):ts))
     | otherwise = findSubstrings' residual tree ++ findSubstrings' string (Node ts)
     where
         (prefix, residual, _) = partition string label
+        -}
+
+findSubstrings' :: String -> SuffixTree -> [Int]
+findSubstrings' string (Leaf i) = [i | string == ""]
+findSubstrings' string (Node ts) = concatMap search ts
+    where
+        search :: (String, SuffixTree) -> [Int]
+        search (label, tree)
+            | resString == "" = getIndices tree
+            | resLabel == "" = findSubstrings' resString tree
+            | otherwise = []
+            where
+                (_, resString, resLabel) = partition string label
 
 ------------------------------------------------------
 
 insert :: (String, Int) -> SuffixTree -> SuffixTree
+insert (string, index) (Node ts) = Node (go ts)
+    where
+        go [] = [(string, Leaf index)]
+
+        go ((label, tree) : rest)
+            | prefix == "" = (label, tree) : go rest
+            | prefix == label = (label, insert (residual, index) tree) : rest
+            | otherwise = (prefix, Node [(residual', tree), (residual, Leaf index)]) : rest
+            where
+                (prefix, residual, residual') = partition string label
+{-
 insert (string, index) (Node []) = Node [(string, Leaf index)]
 insert (string, index) (Node ((label, tree) : ts))
     | prefix == "" = Node ((label, tree) : insert (string, index) (Node ts))
     | prefix == label = insert (residual, index) tree
     | otherwise = Node ((prefix, Node [(residual, Leaf index), (residual', tree)]) : ts)
     where
-        (prefix, residual, residual') = partition string label 
+        (prefix, residual, residual') = partition string label
+        -}
 
 -- This function is given
 buildTree :: String -> SuffixTree 
