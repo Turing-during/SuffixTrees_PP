@@ -80,6 +80,8 @@ insert (string, index) (Node ts) = Node (go ts)
             | otherwise = (prefix, Node [(residual', tree), (residual, Leaf index)]) : rest
             where
                 (prefix, residual, residual') = partition string label
+insert ("", index) (Leaf old) = Leaf old
+insert(string, index) (Leaf old) = Node [("", Leaf old), (string, Leaf index)]
 {-
 insert (string, index) (Node []) = Node [(string, Leaf index)]
 insert (string, index) (Node ((label, tree) : ts))
